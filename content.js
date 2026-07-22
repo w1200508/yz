@@ -75,7 +75,7 @@ const RESUME = {
   experience:[
     { org:{en:"Virginia Aquarium & Marine Science Center",zh:"弗吉尼亚水族馆与海洋科学中心"},
       role:{en:"Exhibits Technician II — Interactive Exhibit Design & Fabrication",zh:"互动展项设计与制作 技师 II"},
-      date:"2024 — Now", place:{en:"Virginia Beach, VA",zh:"弗吉尼亚海滩"},
+      date:"2024 — 2026", place:{en:"Virginia Beach, VA",zh:"弗吉尼亚海滩"},
       points:[
         {en:"Designed an interactive coral-spawning installation end-to-end — Arduino-driven airflow, load-bearing structure, fabrication and install.",
          zh:"独立完成珊瑚产卵互动装置:基于 Arduino 的气流系统、承重结构、制作与安装全流程。"},
