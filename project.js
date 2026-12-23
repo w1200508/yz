@@ -29,18 +29,34 @@
   const l = (value) => value[lang];
   const asset = (src) => assetMap[src] || src.replace(/^\//, "");
   const projectUrl = (id) => `project.html?id=${encodeURIComponent(id)}`;
+  const detailed = typeof CaseStudies !== "undefined" && CaseStudies.includes(project.id);
   function render() {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     document.title = `${l(project.title)} — Yechen Zhu`;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.content = l(project.subtitle);
+    root.classList.toggle("study-page", detailed);
     const facts = [[labels.role,project.role],[labels.type,project.type],[labels.year,{en:project.year,zh:project.year}],[labels.tools,{en:project.tools,zh:project.tools}]];
     root.innerHTML = `<header class="project-header"><a class="brand" href="index.html#top" aria-label="Yechen Zhu — home">YECHEN<span>.</span>ZHU</a><div class="project-header-actions"><a class="back-link" href="index.html#work"><span aria-hidden="true">←</span> ${l(labels.allWork)}</a><div class="language-switch" aria-label="Language"><button type="button" data-lang="en" class="${lang === "en" ? "active" : ""}" aria-pressed="${lang === "en"}">EN</button><button type="button" data-lang="zh" class="${lang === "zh" ? "active" : ""}" aria-pressed="${lang === "zh"}">中</button></div></div></header>
-      <section class="project-hero shell"><p class="eyebrow">${l(project.tags)} · ${project.year}</p><div class="project-title-row"><h1>${l(project.title)}</h1><p>${l(project.subtitle)}</p></div><dl class="project-facts">${facts.map(([key,value]) => `<div><dt>${l(key)}</dt><dd>${l(value)}</dd></div>`).join("")}</dl></section>
+      ${detailed ? CaseStudies.page(project, lang, asset) : `      <section class="project-hero shell"><p class="eyebrow">${l(project.tags)} · ${project.year}</p><div class="project-title-row"><h1>${l(project.title)}</h1><p>${l(project.subtitle)}</p></div><dl class="project-facts">${facts.map(([key,value]) => `<div><dt>${l(key)}</dt><dd>${l(value)}</dd></div>`).join("")}</dl></section>
       <figure class="project-lead shell"><div><img src="${asset(project.cover)}" alt="${l(project.coverAlt || project.title)}" fetchpriority="high" /></div><figcaption><span>${l(project.title)}</span><span>${l(project.type)} · ${project.year}</span></figcaption></figure>
       <section class="project-overview shell"><p class="eyebrow">${l(labels.overview)}</p><div>${project.overview.map((paragraph) => `<p>${l(paragraph)}</p>`).join("")}</div></section>
       <section class="case-section" id="case-study"><div class="shell"><p class="eyebrow inverse">${l(labels.caseStudy)}</p><div class="case-grid">${project.highlights.map((highlight, i) => `<article><span>0${i + 1} · ${l(highlight.label)}</span><h2>${l(highlight.title)}</h2><p>${l(highlight.text)}</p></article>`).join("")}</div></div></section>
       ${project.gallery.length ? `<section class="project-gallery shell"><div class="gallery-heading"><p class="eyebrow">${l(labels.gallery)}</p><span>${String(project.gallery.length).padStart(2,"0")} ${lang === "zh" ? "张图片" : "images"}</span></div><div class="gallery-grid gallery-${project.id}">${project.gallery.map((image,i) => `<figure><div><img src="${asset(image)}" alt="${l(project.title)} — ${l(project.captions?.[i] || labels.captions[i % labels.captions.length])}" loading="lazy" decoding="async" /></div><figcaption><span>${String(i + 1).padStart(2,"0")}</span><span>${l(project.captions?.[i] || labels.captions[i % labels.captions.length])}</span></figcaption></figure>`).join("")}</div></section>` : ""}
+`}
       <section class="next-project"><div class="shell"><p class="eyebrow inverse">${l(labels.next)}</p><a href="${projectUrl(next.id)}"><span>${l(next.title)}</span><span aria-hidden="true">↗</span></a></div></section>`;
-    document.querySelectorAll("[data-lang]").forEach((button) => button.addEventListener("click", () => { lang = button.dataset.lang; localStorage.setItem("portfolio-language", lang); render(); }));
+    if (detailed) CaseStudies.bind(root);
+    root.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
+      if (lang === button.dataset.lang) return;
+      const sections = [...root.querySelectorAll(".study-block")];
+      const active = sections.filter(el => el.getBoundingClientRect().top < 150).pop();
+      const offset = active?.getBoundingClientRect().top;
+      lang = button.dataset.lang;
+      localStorage.setItem("portfolio-language", lang);
+      render();
+      if (active) window.scrollBy({top: document.getElementById(active.id).getBoundingClientRect().top - offset, behavior:"instant"});
+      root.querySelector("[data-lang].active").focus({preventScroll:true});
+    }));
   }
   render();
 })();
